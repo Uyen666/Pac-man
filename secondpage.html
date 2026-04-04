@@ -177,7 +177,7 @@
     <div class="crt-overlay"></div>
 
     <header
-        class="bg-[#1a0b08] border-b-2 border-rust-dark/50 shadow-[0_4px_30px_rgba(0,0,0,0.8)] fixed top-0 z-50 h-[88px] flex justify-between items-center px-6 w-full max-w-none">
+        class="bg-[#1a0b08] border-b-2 border-rust-dark/50 shadow-[0_4px_30px_rgba(0,0,0,0.8)] flex-shrink-0 z-50 h-[88px] flex justify-between items-center px-6 w-full">
         <div class="flex items-center gap-3">
             <span class="material-symbols-outlined text-primary-bright opacity-80"
                 data-icon="monitor_heart">monitor_heart</span>
@@ -194,9 +194,9 @@
         </div>
     </header>
 
-    <main class="flex-1 flex items-center justify-center p-4 mt-[88px] mb-[265px]">
-        <div
-            class="relative w-full max-w-[500px] aspect-square rust-frame flex items-center justify-center overflow-hidden">
+    <main class="flex-1 min-h-0 flex items-center justify-center p-2 sm:p-4 w-full">
+        <div style="aspect-ratio: 1/1; max-width: 100%; max-height: 100%;"
+            class="relative w-full max-w-[500px] rust-frame flex items-center justify-center overflow-hidden">
             <div class="absolute inset-0 bg-[rgba(0,0,0,0.4)] z-10 pointer-events-none"></div>
 
             <canvas id="gameCanvas" width="400" height="400" class="absolute inset-0 w-full h-full z-20"></canvas>
@@ -218,8 +218,9 @@
         </div>
     </main>
 
-    <nav
-        class="fixed bottom-0 w-full z-50 grid grid-cols-3 grid-rows-3 gap-3 p-8 max-w-md mx-auto h-[265px] bg-[#0a0504] border-t-4 border-[#1a0b08]">
+    <div class="w-full bg-[#0a0504] border-t-4 border-[#1a0b08] flex-shrink-0 z-50 pb-[env(safe-area-inset-bottom)]">
+        <nav
+            class="w-full grid grid-cols-3 grid-rows-3 gap-3 p-4 sm:p-8 max-w-md mx-auto h-[220px] sm:h-[265px]">
         <div></div>
         <button id="btn-up" class="industrial-btn text-rust flex items-center justify-center group active:text-warning">
             <span class="material-symbols-outlined text-4xl group-active:drop-shadow-[0_0_10px_#ccff00]"
@@ -249,6 +250,7 @@
         </button>
         <div></div>
     </nav>
+    </div>
     <script>
         // 1. 基本設定與 Context
         const canvas = document.getElementById('gameCanvas');
