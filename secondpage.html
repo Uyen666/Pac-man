@@ -201,12 +201,11 @@
 
             <canvas id="gameCanvas" width="400" height="400" class="absolute inset-0 w-full h-full z-20"></canvas>
 
-            <div id="start-overlay" class="relative z-30 text-center cursor-pointer">
+            <div id="start-overlay" class="relative z-30 text-center">
                 <h1
                     class="text-primary-bright text-7xl md:text-8xl font-black tracking-tighter pixel-text drop-shadow-[0_0_20px_rgba(139,0,0,0.8)]">
-                    STABILIZE?</h1>
-                <p class="text-rust font-bold uppercase tracking-[0.4em] mt-6 text-sm animate-pulse">Engage manual
-                    bypass</p>
+                    3</h1>
+                <p class="text-rust font-bold uppercase tracking-[0.4em] mt-6 text-sm animate-pulse">Initializing...</p>
             </div>
 
             <div class="absolute top-4 left-4 w-3 h-3 bg-primary/40 rounded-full red-glow animate-pulse z-40"></div>
@@ -446,6 +445,38 @@
             }
         }
 
+        function preInitGame() {
+            activeMap = mapTemplate.map(row => [...row]);
+            player.x = 9 * CELL_SIZE;
+            player.y = 15 * CELL_SIZE;
+            player.curDir = DIR.NONE;
+            player.nextDir = DIR.NONE;
+            player.lastFacedDir = DIR.RIGHT;
+            ghosts = [
+                new Ghost(9, 9, '#FF003C'),
+                new Ghost(10, 9, '#FF00FF'),
+                new Ghost(9, 10, '#00FFFF'),
+                new Ghost(10, 10, '#FF9D00')
+            ];
+            draw();
+        }
+
+        function startCountdown() {
+            let count = 3;
+            showOverlay(count.toString(), 'INITIALIZING...');
+            preInitGame();
+            
+            const countdownInterval = setInterval(() => {
+                count--;
+                if (count > 0) {
+                    showOverlay(count.toString(), 'INITIALIZING...');
+                } else {
+                    clearInterval(countdownInterval);
+                    if (gameState !== 'PLAYING') initGame();
+                }
+            }, 1000);
+        }
+
         function initGame() {
             // 複製模板
             activeMap = mapTemplate.map(row => [...row]);
@@ -508,7 +539,6 @@
                 window.location.href = 'index.html';
                 return;
             }
-            if (gameState !== 'PLAYING') initGame();
         });
 
         // 6. 物理與狀態更新
@@ -751,10 +781,10 @@
         }
 
         // 前導初始化與畫面繪製
-        draw();
+        startCountdown();
         
         // 確保點擊 overlay 不會出現重啟異常
-        if (overlay && !hasStartedLoop) {
+        if (!hasStartedLoop) {
             hasStartedLoop = true;
             requestAnimationFrame(gameLoop);
         }
