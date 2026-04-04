@@ -1,0 +1,759 @@
+<!DOCTYPE html>
+<html class="dark" lang="en">
+
+<head>
+    <meta charset="utf-8" />
+    <meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" name="viewport" />
+    <title>MED_CONSOLE_v0.4b</title>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;700;900&display=swap"
+        rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=VT323&display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap"
+        rel="stylesheet" />
+    <script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "primary": "#8b0000",
+                        "primary-bright": "#ff1a1a",
+                        "rust": "#b7410e",
+                        "rust-dark": "#5a2107",
+                        "warning": "#ccff00",
+                        "surface-container-highest": "#2a1510",
+                        "surface-container-high": "#1f0f0c",
+                        "background": "#0a0504",
+                        "on-surface": "#d2c5c1",
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "2px",
+                        "lg": "4px",
+                        "xl": "8px",
+                        "full": "9999px"
+                    },
+                    "fontFamily": {
+                        "headline": ["VT323", "monospace"],
+                        "body": ["VT323", "monospace"],
+                        "label": ["VT323", "monospace"]
+                    }
+                },
+            },
+        }
+    </script>
+    <style>
+        body {
+            background-color: #0a0504;
+            color: #d2c5c1;
+            font-family: "VT323", monospace;
+            margin: 0;
+            padding: 0;
+            /* 確保高度鎖定，防止手機滑動干擾 */
+            height: 100dvh;
+            width: 100vw;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .material-symbols-outlined {
+            font-variation-settings: "FILL" 0, "wght" 400, "GRAD" 0, "opsz" 24
+        }
+
+        .pixel-text {
+            text-shadow: 3px 3px 0 rgba(139, 0, 0, 0.8);
+            letter-spacing: 0.05em
+        }
+
+        /* CRT Effects */
+        .crt-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.15) 50%), linear-gradient(90deg, rgba(255, 0, 0, 0.03), rgba(0, 255, 0, 0.01), rgba(0, 0, 255, 0.03));
+            background-size: 100% 3px, 2px 100%;
+            z-index: 100;
+            pointer-events: none;
+            opacity: 0.8
+        }
+
+        @keyframes flicker {
+            0% {
+                opacity: 0.97;
+            }
+
+            5% {
+                opacity: 0.95;
+            }
+
+            10% {
+                opacity: 0.9;
+            }
+
+            15% {
+                opacity: 0.98;
+            }
+
+            30% {
+                opacity: 0.93;
+            }
+
+            50% {
+                opacity: 0.96;
+            }
+
+            80% {
+                opacity: 0.92;
+            }
+
+            100% {
+                opacity: 0.97;
+            }
+        }
+
+        @keyframes glitch {
+            0% {
+                transform: translate(0);
+            }
+
+            1% {
+                transform: translate(-2px, 1px);
+                filter: hue-rotate(90deg);
+            }
+
+            2% {
+                transform: translate(2px, -1px);
+                filter: hue-rotate(0deg);
+            }
+
+            3% {
+                transform: translate(0);
+            }
+
+            100% {
+                transform: translate(0);
+            }
+        }
+
+        .crt-screen {
+            animation: flicker 0.15s infinite, glitch 4s infinite
+        }
+
+        /* Industrial Controls */
+        .industrial-btn {
+            background: linear-gradient(135deg, #3d1a12 0%, #1f0f0c 100%);
+            border: 2px solid #5a2107;
+            box-shadow: inset 2px 2px 5px rgba(255, 255, 255, 0.05), inset -2px -2px 5px rgba(0, 0, 0, 0.5), 4px 4px 10px rgba(0, 0, 0, 0.6);
+            clip-path: polygon(5% 0, 95% 0, 100% 5%, 100% 95%, 95% 100%, 5% 100%, 0 95%, 0 5%);
+            transition: all 0.1s;
+            /* 防止雙擊放大和選取 */
+            touch-action: manipulation;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+
+        .industrial-btn:active {
+            box-shadow: inset 4px 4px 8px rgba(0, 0, 0, 0.8), 1px 1px 2px rgba(255, 255, 255, 0.1);
+            transform: scale(0.96) translate(1px, 1px);
+            background: #1a0b08
+        }
+
+        .rust-frame {
+            border: 8px solid #3d1a12;
+            outline: 2px solid #5a2107;
+            box-shadow: inset 0 0 50px rgba(0, 0, 0, 0.9), 0 0 20px rgba(139, 0, 0, 0.2);
+        }
+
+        .red-glow {
+            box-shadow: 0 0 15px #8b0000
+        }
+    </style>
+</head>
+
+<body class="bg-background select-none crt-screen">
+    <div class="crt-overlay"></div>
+
+    <header
+        class="bg-[#1a0b08] border-b-2 border-rust-dark/50 shadow-[0_4px_30px_rgba(0,0,0,0.8)] fixed top-0 z-50 h-[88px] flex justify-between items-center px-6 w-full max-w-none">
+        <div class="flex items-center gap-3">
+            <span class="material-symbols-outlined text-primary-bright opacity-80"
+                data-icon="monitor_heart">monitor_heart</span>
+            <div class="flex flex-col">
+                <span
+                    class="text-rust font-black tracking-widest text-xl drop-shadow-[0_0_5px_rgba(183,65,14,0.4)] uppercase leading-none">BIO_SYSTEM_v0.4b</span>
+                <span class="text-[10px] text-primary/60 tracking-[0.2em] uppercase">Emergency Override Active</span>
+            </div>
+        </div>
+        <div class="flex flex-col items-end">
+            <span id="score-display" class="text-primary-bright font-bold text-xl tracking-wider leading-none">PULSE:
+                000</span>
+            <span class="text-warning font-bold text-xs mt-1">STATUS: CRITICAL</span>
+        </div>
+    </header>
+
+    <main class="flex-1 flex items-center justify-center p-4 mt-[88px] mb-[265px]">
+        <div
+            class="relative w-full max-w-[500px] aspect-square rust-frame flex items-center justify-center overflow-hidden">
+            <div class="absolute inset-0 bg-[rgba(0,0,0,0.4)] z-10 pointer-events-none"></div>
+
+            <canvas id="gameCanvas" width="400" height="400" class="absolute inset-0 w-full h-full z-20"></canvas>
+
+            <div id="start-overlay" class="relative z-30 text-center cursor-pointer">
+                <h1
+                    class="text-primary-bright text-7xl md:text-8xl font-black tracking-tighter pixel-text drop-shadow-[0_0_20px_rgba(139,0,0,0.8)]">
+                    STABILIZE?</h1>
+                <p class="text-rust font-bold uppercase tracking-[0.4em] mt-6 text-sm animate-pulse">Engage manual
+                    bypass</p>
+            </div>
+
+            <div class="absolute top-4 left-4 w-3 h-3 bg-primary/40 rounded-full red-glow animate-pulse z-40"></div>
+            <div class="absolute top-4 right-4 w-3 h-3 bg-primary/40 rounded-full red-glow animate-pulse z-40"></div>
+            <div class="absolute bottom-4 left-4 w-3 h-3 bg-primary/40 rounded-full red-glow animate-pulse z-40"></div>
+            <div class="absolute bottom-4 right-4 w-3 h-3 bg-primary/40 rounded-full red-glow animate-pulse z-40"></div>
+
+            <div class="absolute inset-0 opacity-20 mix-blend-multiply bg-[#2a1510] z-0"></div>
+        </div>
+    </main>
+
+    <nav
+        class="fixed bottom-0 w-full z-50 grid grid-cols-3 grid-rows-3 gap-3 p-8 max-w-md mx-auto h-[265px] bg-[#0a0504] border-t-4 border-[#1a0b08]">
+        <div></div>
+        <button id="btn-up" class="industrial-btn text-rust flex items-center justify-center group active:text-warning">
+            <span class="material-symbols-outlined text-4xl group-active:drop-shadow-[0_0_10px_#ccff00]"
+                data-icon="keyboard_arrow_up">keyboard_arrow_up</span>
+        </button>
+        <div></div>
+        <button id="btn-left"
+            class="industrial-btn text-rust flex items-center justify-center group active:text-warning">
+            <span class="material-symbols-outlined text-4xl group-active:drop-shadow-[0_0_10px_#ccff00]"
+                data-icon="keyboard_arrow_left">keyboard_arrow_left</span>
+        </button>
+        <div class="flex items-center justify-center">
+            <div
+                class="w-6 h-6 bg-primary-bright rounded-full animate-pulse shadow-[0_0_15px_rgba(255,26,26,0.6)] border-2 border-rust-dark">
+            </div>
+        </div>
+        <button id="btn-right"
+            class="industrial-btn text-rust flex items-center justify-center group active:text-warning">
+            <span class="material-symbols-outlined text-4xl group-active:drop-shadow-[0_0_10px_#ccff00]"
+                data-icon="keyboard_arrow_right">keyboard_arrow_right</span>
+        </button>
+        <div></div>
+        <button id="btn-down"
+            class="industrial-btn text-rust flex items-center justify-center group active:text-warning">
+            <span class="material-symbols-outlined text-4xl group-active:drop-shadow-[0_0_10px_#ccff00]"
+                data-icon="keyboard_arrow_down">keyboard_arrow_down</span>
+        </button>
+        <div></div>
+    </nav>
+    <script>
+        // 1. 基本設定與 Context
+        const canvas = document.getElementById('gameCanvas');
+        const ctx = canvas.getContext('2d');
+        canvas.width = 400;
+        canvas.height = 400;
+
+        const CELL_SIZE = 20;
+        const GRID_SIZE = 20;
+
+        // 2. 新版地圖模板 (0:牆壁, 1:豆子, 2:空地, 3:超級豆子, 4:病毒巢穴閘門)
+        const mapTemplate = [
+            [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0], /* 0 */
+            [0,3,1,1,1,1,1,1,1,0,0,1,1,1,1,1,1,1,3,0], /* 1 */
+            [0,1,0,0,0,1,0,0,1,0,0,1,0,0,1,0,0,0,1,0], /* 2 */
+            [0,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,0], /* 3 */
+            [0,1,0,0,0,1,0,1,0,0,0,0,1,0,1,0,0,0,1,0], /* 4 */
+            [0,1,1,1,1,1,0,1,1,0,0,1,1,0,1,1,1,1,1,0], /* 5 */
+            [0,0,0,0,0,1,0,0,2,0,0,2,0,0,1,0,0,0,0,0], /* 6 */
+            [0,0,0,0,0,1,0,2,2,2,2,2,2,0,1,0,0,0,0,0], /* 7: 接通內外橋梁 */
+            [2,2,2,2,2,1,2,2,0,4,4,0,2,2,1,2,2,2,2,2], /* 8: 閘門 (9,10) 與左右無縫地洞 */
+            [0,0,0,0,0,1,0,2,0,2,2,0,2,0,1,0,0,0,0,0], /* 9: 巢穴內部上半 */
+            [0,0,0,0,0,1,0,2,0,2,2,0,2,0,1,0,0,0,0,0], /* 10: 巢穴內部下半 */
+            [0,0,0,0,0,1,0,2,2,2,2,2,2,0,1,0,0,0,0,0], /* 11: 巢穴底座外環繞 */
+            [0,0,0,0,0,1,0,0,0,0,0,0,0,0,1,0,0,0,0,0], /* 12 */
+            [0,1,1,1,1,1,1,1,1,0,0,1,1,1,1,1,1,1,1,0], /* 13 */
+            [0,1,0,0,0,1,0,0,1,0,0,1,0,0,1,0,0,0,1,0], /* 14 */
+            [0,3,1,1,0,1,1,1,1,2,2,1,1,1,1,0,1,1,3,0], /* 15: 玩家起始點 (c=9, r=15) */
+            [0,0,0,1,0,1,0,1,0,0,0,0,1,0,1,0,1,0,0,0], /* 16 */
+            [0,1,1,1,1,1,0,1,1,0,0,1,1,0,1,1,1,1,1,0], /* 17 */
+            [0,1,0,0,0,0,0,0,1,0,0,1,0,0,0,0,0,0,1,0], /* 18 */
+            [0,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,0], /* 19 */
+            [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]
+        ];
+
+        let activeMap = [];
+        let score = 0;
+        let totalPellets = 0;
+        let gameState = 'START'; // 'START', 'PLAYING', 'GAME_OVER', 'WIN'
+        let frightenedStartTime = 0;
+
+        const DIR = { NONE: 0, UP: 1, DOWN: 2, LEFT: 3, RIGHT: 4 };
+
+        // 3. 玩家物件 (Pac-Man)
+        const player = {
+            x: 9 * CELL_SIZE,
+            y: 15 * CELL_SIZE, // 對應 mapTemplate 第二版本的 r=15 起始空地
+            speed: 2,
+            curDir: DIR.NONE,
+            nextDir: DIR.NONE,
+            lastFacedDir: DIR.RIGHT // 用來記錄嘴巴停著時的朝向
+        };
+
+        // 4. 病毒物件 (Ghosts)
+        class Ghost {
+            constructor(c, r, color) {
+                this.startX = c * CELL_SIZE;
+                this.startY = r * CELL_SIZE;
+                this.x = this.startX;
+                this.y = this.startY;
+                this.color = color;
+                this.speed = 1; // 比玩家慢一點
+                this.dir = DIR.UP;
+                this.state = 'NORMAL'; // 'NORMAL', 'FRIGHTENED', 'DEAD'
+            }
+
+            update() {
+                // 如果死亡，直接傳送回巢穴並復活
+                if (this.state === 'DEAD') {
+                    this.x = this.startX;
+                    this.y = this.startY;
+                    this.state = 'NORMAL';
+                    this.dir = DIR.UP;
+                    return;
+                }
+
+                // 到達格子正中央時決定下一步
+                if (this.x % CELL_SIZE === 0 && this.y % CELL_SIZE === 0) {
+                    const c = this.x / CELL_SIZE;
+                    const r = this.y / CELL_SIZE;
+                    
+                    let possible = [];
+                    [DIR.UP, DIR.DOWN, DIR.LEFT, DIR.RIGHT].forEach(d => {
+                        if (d === getReverseDir(this.dir)) return; // 一般情況下不能直接回頭
+                        
+                        const offset = getOffset(d);
+                        if (canMoveToGhost(c + offset.dx, r + offset.dy)) {
+                            possible.push(d);
+                        }
+                    });
+
+                    // 迷宮死胡同強制回頭
+                    if (possible.length === 0) {
+                        this.dir = getReverseDir(this.dir);
+                    } else {
+                        // 虛弱模式下，完全隨機遊走
+                        if (this.state === 'FRIGHTENED') {
+                            this.dir = possible[Math.floor(Math.random() * possible.length)];
+                        } else {
+                            // 正常追擊模式：一定機率隨機以防卡死，平時追著玩家 (尋路)
+                            if (Math.random() < 0.25) {
+                                this.dir = possible[Math.floor(Math.random() * possible.length)];
+                            } else {
+                                let bestDir = possible[0];
+                                let minDist = Infinity;
+                                possible.forEach(d => {
+                                    const off = getOffset(d);
+                                    let nc = c + off.dx;
+                                    let nr = r + off.dy;
+                                    
+                                    // 計算距離 (不考慮精確的左右隧道繞行，以直線距離為準)
+                                    const dist = Math.hypot(nc * CELL_SIZE - player.x, nr * CELL_SIZE - player.y);
+                                    if (dist < minDist) {
+                                        minDist = dist;
+                                        bestDir = d;
+                                    }
+                                });
+                                this.dir = bestDir;
+                            }
+                        }
+                    }
+                }
+                
+                // 套用移動
+                const move = getOffset(this.dir);
+                this.x += move.dx * this.speed;
+                this.y += move.dy * this.speed;
+
+                // 地道無縫穿越
+                if (this.x < -CELL_SIZE) this.x = canvas.width;
+                if (this.x > canvas.width) this.x = -CELL_SIZE;
+            }
+        }
+
+        let ghosts = [];
+
+        // 5. 核心方法與邏輯
+        const scoreDisplay = document.getElementById('score-display');
+        function updateScore(points) {
+            score += points;
+            if (scoreDisplay) {
+                const scoreText = score.toString().padStart(3, '0');
+                scoreDisplay.innerText = `PULSE: ${scoreText}`;
+            }
+        }
+
+        function getOffset(dir) {
+            switch (dir) {
+                case DIR.UP: return { dx: 0, dy: -1 };
+                case DIR.DOWN: return { dx: 0, dy: 1 };
+                case DIR.LEFT: return { dx: -1, dy: 0 };
+                case DIR.RIGHT: return { dx: 1, dy: 0 };
+                default: return { dx: 0, dy: 0 };
+            }
+        }
+
+        function getReverseDir(dir) {
+            if (dir === DIR.UP) return DIR.DOWN;
+            if (dir === DIR.DOWN) return DIR.UP;
+            if (dir === DIR.LEFT) return DIR.RIGHT;
+            if (dir === DIR.RIGHT) return DIR.LEFT;
+            return DIR.NONE;
+        }
+
+        function canMoveToPlayer(c, r) {
+            // 對玩家而言，不能穿過 0(牆壁) 與 4(閘門)
+            if (c < 0 || c >= GRID_SIZE) return true; // 允許進入左右地道邊界
+            if (r < 0 || r >= GRID_SIZE) return false;
+            return activeMap[r][c] !== 0 && activeMap[r][c] !== 4;
+        }
+
+        function canMoveToGhost(c, r) {
+            // 對病毒而言，可以穿過 4(閘門) 進出巢穴
+            if (c < 0 || c >= GRID_SIZE) return true; // 允許進入地道
+            if (r < 0 || r >= GRID_SIZE) return false;
+            return activeMap[r][c] !== 0;
+        }
+
+        function showOverlay(title, subtitle) {
+            const overlay = document.getElementById('start-overlay');
+            overlay.style.display = 'block';
+            const h1 = overlay.querySelector('h1');
+            const p = overlay.querySelector('p');
+            if(h1) h1.innerText = title;
+            if(p) p.innerText = subtitle;
+        }
+
+        function saveGameScore() {
+            localStorage.setItem('pacman_lastscore', score);
+            const highScore = parseInt(localStorage.getItem('pacman_highscore') || '0', 10);
+            if (score > highScore) {
+                localStorage.setItem('pacman_highscore', score);
+            }
+        }
+
+        function initGame() {
+            // 複製模板
+            activeMap = mapTemplate.map(row => [...row]);
+            totalPellets = 0;
+            for(let r=0; r<GRID_SIZE; r++){
+                for(let c=0; c<GRID_SIZE; c++){
+                    if(activeMap[r][c] === 1 || activeMap[r][c] === 3) totalPellets++;
+                }
+            }
+            
+            score = 0;
+            updateScore(0);
+            
+            // 重置玩家
+            player.x = 9 * CELL_SIZE;
+            player.y = 15 * CELL_SIZE;
+            player.curDir = DIR.NONE;
+            player.nextDir = DIR.NONE;
+            player.lastFacedDir = DIR.RIGHT;
+
+            // 實例化科幻病毒 (四種高光危險色，安排在巢穴的 2x2 擴增空間)
+            ghosts = [
+                new Ghost(9, 9, '#FF003C'),   // 紅核心 (左上)
+                new Ghost(10, 9, '#FF00FF'),  // 紫核心 (右上)
+                new Ghost(9, 10, '#00FFFF'),  // 青核心 (左下)
+                new Ghost(10, 10, '#FF9D00')  // 橘核心 (右下)
+            ];
+
+            gameState = 'PLAYING';
+            frightenedStartTime = 0;
+            document.getElementById('start-overlay').style.display = 'none';
+        }
+
+        // 綁定輸入
+        function bindController(btnId, targetDir) {
+            const btn = document.getElementById(btnId);
+            if (btn) {
+                btn.addEventListener('pointerdown', (e) => {
+                    e.preventDefault();
+                    player.nextDir = targetDir;
+                });
+            }
+        }
+        bindController('btn-up', DIR.UP);
+        bindController('btn-down', DIR.DOWN);
+        bindController('btn-left', DIR.LEFT);
+        bindController('btn-right', DIR.RIGHT);
+
+        window.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowUp' || e.key === 'w' || e.key === 'W') player.nextDir = DIR.UP;
+            if (e.key === 'ArrowDown' || e.key === 's' || e.key === 'S') player.nextDir = DIR.DOWN;
+            if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') player.nextDir = DIR.LEFT;
+            if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') player.nextDir = DIR.RIGHT;
+        });
+
+        const overlay = document.getElementById('start-overlay');
+        overlay.addEventListener('pointerdown', (e) => {
+            e.preventDefault();
+            if (gameState === 'GAME_OVER' || gameState === 'WIN') {
+                window.location.href = 'index.html';
+                return;
+            }
+            if (gameState !== 'PLAYING') initGame();
+        });
+
+        // 6. 物理與狀態更新
+        function update() {
+            // 檢查超級豆子虛弱時間
+            if (frightenedStartTime > 0 && Date.now() - frightenedStartTime > 6000) {
+                frightenedStartTime = 0;
+                ghosts.forEach(g => {
+                    if (g.state === 'FRIGHTENED') g.state = 'NORMAL';
+                });
+            }
+
+            // --- 玩家移動 ---
+            // 強制防呆修正常見的小數點偏移問題
+            player.x = Math.round(player.x);
+            player.y = Math.round(player.y);
+            const isAligned = (player.x % CELL_SIZE === 0 && player.y % CELL_SIZE === 0);
+
+            if (isAligned) {
+                const c = player.x / CELL_SIZE;
+                const r = player.y / CELL_SIZE;
+
+                // 檢查邊界防止陣列越界
+                if(r >= 0 && r < GRID_SIZE && c >= 0 && c < GRID_SIZE) {
+                    // 吃豆判定
+                    if (activeMap[r][c] === 1) {
+                        activeMap[r][c] = 2;
+                        updateScore(10);
+                        totalPellets--;
+                    } 
+                    // 吃超級豆判定
+                    else if (activeMap[r][c] === 3) {
+                        activeMap[r][c] = 2;
+                        updateScore(50);
+                        totalPellets--;
+                        frightenedStartTime = Date.now();
+                        ghosts.forEach(g => {
+                            if (g.state !== 'DEAD') {
+                                g.state = 'FRIGHTENED';
+                                g.dir = getReverseDir(g.dir); // 嚇到直接回頭
+                            }
+                        });
+                    }
+                }
+
+                // 勝利檢查
+                if (totalPellets <= 0) {
+                    gameState = 'WIN';
+                    saveGameScore();
+                    showOverlay('SYSTEM CLEANED', 'Threat Eliminated. Tap to reboot.');
+                    return;
+                }
+
+                // 轉向判定
+                if (player.nextDir !== DIR.NONE && player.nextDir !== player.curDir) {
+                    const testOff = getOffset(player.nextDir);
+                    if (canMoveToPlayer(c + testOff.dx, r + testOff.dy)) {
+                        player.curDir = player.nextDir;
+                        player.lastFacedDir = player.nextDir;
+                    }
+                }
+
+                // 前方撞牆判定
+                const curOff = getOffset(player.curDir);
+                if (!canMoveToPlayer(c + curOff.dx, r + curOff.dy)) {
+                    player.curDir = DIR.NONE;
+                }
+            } else {
+                // 移動中允許直接 180 度大逆行
+                if (player.nextDir !== DIR.NONE && player.nextDir === getReverseDir(player.curDir)) {
+                    player.curDir = player.nextDir;
+                    player.lastFacedDir = player.nextDir;
+                }
+            }
+
+            // 套用玩家位移與地道無縫換位
+            const move = getOffset(player.curDir);
+            player.x += move.dx * player.speed;
+            player.y += move.dy * player.speed;
+
+            if (player.x < -CELL_SIZE) player.x = canvas.width;
+            if (player.x > canvas.width) player.x = -CELL_SIZE;
+
+            // --- 病毒 (Ghost) 互動 ---
+            ghosts.forEach(g => {
+                g.update();
+
+                // 碰撞判定 (距離小於 0.8 格)
+                const dist = Math.hypot(player.x - g.x, player.y - g.y);
+                if (dist < CELL_SIZE * 0.8) {
+                    if (g.state === 'FRIGHTENED') {
+                        g.state = 'DEAD'; // 病毒被清除，返回總部
+                        updateScore(200);
+                    } else if (g.state === 'NORMAL') {
+                        gameState = 'GAME_OVER';
+                        saveGameScore();
+                        showOverlay('SYSTEM FAILURE', 'Bio-breach detected. Tap to reboot.');
+                    }
+                }
+            });
+        }
+
+        // 7. 繪圖渲染引擎
+        function draw() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height); // 保留背後 CSS mix-blend-multiply 材質
+
+            // 畫地圖與豆子
+            for (let r = 0; r < GRID_SIZE; r++) {
+                for (let c = 0; c < GRID_SIZE; c++) {
+                    const val = (activeMap.length > 0) ? activeMap[r][c] : mapTemplate[r][c];
+                    const px = c * CELL_SIZE;
+                    const py = r * CELL_SIZE;
+
+                    // 畫牆壁跟閘門
+                    if (val === 0 || val === 4) {
+                        ctx.fillStyle = val === 4 ? 'rgba(255, 0, 0, 0.2)' : '#444444'; 
+                        ctx.fillRect(px, py, CELL_SIZE, CELL_SIZE);
+                    } 
+                    // 一般豆子
+                    else if (val === 1) { 
+                        ctx.fillStyle = '#FF4444'; // 微紅發光
+                        ctx.shadowColor = '#FF0000';
+                        ctx.shadowBlur = 5;
+                        ctx.beginPath();
+                        ctx.arc(px + CELL_SIZE / 2, py + CELL_SIZE / 2, 2.5, 0, Math.PI * 2);
+                        ctx.fill();
+                        ctx.shadowBlur = 0; // reset
+                    } 
+                    // 超級豆子 (生化電池)
+                    else if (val === 3) { 
+                        const pulse = 3 + 1.5 * Math.sin(Date.now() / 150);
+                        ctx.fillStyle = '#FFAA00';
+                        ctx.shadowColor = '#FF3300';
+                        ctx.shadowBlur = 10;
+                        ctx.beginPath();
+                        ctx.arc(px + CELL_SIZE / 2, py + CELL_SIZE / 2, pulse, 0, Math.PI * 2);
+                        ctx.fill();
+                        ctx.shadowBlur = 0;
+                    }
+                }
+            }
+
+            // --- 畫玩家 (吃豆人：黃色能量球帶嘴巴) ---
+            ctx.save();
+            ctx.translate(player.x + CELL_SIZE/2, player.y + CELL_SIZE/2);
+            
+            // 嘴巴開合角度運算
+            const isMoving = player.curDir !== DIR.NONE;
+            // 未移動時微開，移動時連動時間開合
+            const mouthPhase = isMoving ? (Date.now() % 300) / 300 : 0.5; 
+            const mouthAngle = 0.25 * Math.PI * Math.abs(Math.sin(mouthPhase * Math.PI * 2));
+            
+            // 旋轉對向
+            const faceDir = player.curDir !== DIR.NONE ? player.curDir : player.lastFacedDir;
+            if (faceDir === DIR.UP) ctx.rotate(-Math.PI/2);
+            else if (faceDir === DIR.DOWN) ctx.rotate(Math.PI/2);
+            else if (faceDir === DIR.LEFT) ctx.rotate(Math.PI);
+
+            ctx.fillStyle = '#FFFF00';
+            ctx.shadowColor = '#FFAA00';
+            ctx.shadowBlur = 15;
+            ctx.beginPath();
+            ctx.arc(0, 0, CELL_SIZE * 0.45, mouthAngle, Math.PI * 2 - mouthAngle);
+            ctx.lineTo(0, 0);
+            ctx.fill();
+            ctx.restore();
+
+            // --- 畫科幻病毒 ---
+            if(ghosts.length > 0) {
+                ghosts.forEach(g => {
+                    ctx.save();
+                    ctx.translate(g.x + CELL_SIZE/2, g.y + CELL_SIZE/2);
+                    
+                    let vColor = g.color;
+                    let drawSpikes = true;
+
+                    if (g.state === 'FRIGHTENED') {
+                        // 閃爍警告
+                        if (Date.now() - frightenedStartTime > 4000 && Math.floor(Date.now() / 200) % 2 === 0) {
+                            vColor = '#FFFFFF'; 
+                        } else {
+                            vColor = '#00FFFF'; // 虛弱藍光
+                        }
+                    } else if (g.state === 'DEAD') {
+                        drawSpikes = false;
+                        vColor = '#333333'; // 失效的黑核心
+                    }
+
+                    // 病毒核心
+                    ctx.fillStyle = vColor;
+                    ctx.shadowColor = vColor;
+                    ctx.shadowBlur = 10;
+                    ctx.beginPath();
+                    ctx.arc(0, 0, CELL_SIZE * 0.25, 0, Math.PI * 2);
+                    ctx.fill();
+                    
+                    // 旋轉的刺角 (營造動態寄生或機械感)
+                    if (drawSpikes) {
+                        const spin = (Date.now() / 500) * (g.state === 'FRIGHTENED' ? -1 : 1);
+                        ctx.rotate(spin);
+                        for (let i = 0; i < 6; i++) {
+                            ctx.beginPath();
+                            ctx.moveTo(CELL_SIZE * 0.1, 0);
+                            ctx.lineTo(CELL_SIZE * 0.45, -CELL_SIZE * 0.05);
+                            ctx.lineTo(CELL_SIZE * 0.2, CELL_SIZE * 0.15);
+                            ctx.fill();
+                            ctx.rotate((Math.PI * 2) / 6);
+                        }
+                    }
+                    ctx.restore();
+                });
+            }
+        }
+
+        // 8. 全域大迴圈 (採用獨立時間軸降速：解決高更新率螢幕太快的問題，並整體放慢步調)
+        let hasStartedLoop = false;
+        let lastTime = 0;
+        let accumulator = 0;
+        const PHYSICS_RATE = 1000 / 40; // 鎖定在物理每秒 40 次更新（速度變為舒適慢速，可防暴衝）
+
+        function gameLoop(timestamp) {
+            if (!lastTime) lastTime = timestamp;
+            let dt = timestamp - lastTime;
+            lastTime = timestamp;
+
+            if (gameState === 'PLAYING') {
+                // 預防切換瀏覽器分頁回來時的時間累計暴衝
+                if (dt > 100) dt = PHYSICS_RATE;
+                
+                accumulator += dt;
+                // 消耗累積的時間來推進物理步數
+                while (accumulator >= PHYSICS_RATE) {
+                    update();
+                    accumulator -= PHYSICS_RATE;
+                }
+            }
+            
+            draw(); // 無論狀態如何都繪製 (讓地圖發光、病毒旋轉動畫不停止)
+            requestAnimationFrame(gameLoop);
+        }
+
+        // 前導初始化與畫面繪製
+        draw();
+        
+        // 確保點擊 overlay 不會出現重啟異常
+        if (overlay && !hasStartedLoop) {
+            hasStartedLoop = true;
+            requestAnimationFrame(gameLoop);
+        }
+    </script>
