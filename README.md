@@ -1,0 +1,96 @@
+# BIO-SYSTEM / BeamSeater (Industrial Retro Pac-Man)
+
+![License](https://img.shields.io/badge/License-MIT-brightgreen.svg)
+![HTML5](https://img.shields.io/badge/HTML5-Canvas_2D-orange.svg)
+![TailwindCSS](https://img.shields.io/badge/TailwindCSS-v3-38bdf8.svg)
+![JavaScript](https://img.shields.io/badge/JavaScript-ES6+-yellow.svg)
+
+**BIO-SYSTEM (BeamSeater)** 是一款結合復古 CRT 螢幕質感與工業科幻（Industrial Sci-Fi / Cyberpunk）風格的經典 **Pac-Man (小黃人吃豆人)** 網頁遊戲。玩家將置身於 Sector 7G 次級站的生化控制台（Medical Console）介面，操作能量球在被病毒感染的迷宮中求生、清理生化威脅並刷新最高得分記錄。
+
+---
+
+## 🌟 專案特色 (Key Features)
+
+- 🕹️ **復古 CRT 工業風視覺設計 (Retro CRT & Industrial Aesthetics)**
+  - 擬真 CRT 螢幕掃描線（Scanlines）、微閃爍（Flicker）與動態 Glitch 故障視覺效果。
+  - 工業級重金屬邊框外殼、金屬螺絲細節與生化警戒配色（警示紅、鏽鐵棕與高光螢光黃）。
+- 🎮 **經典吃豆人核心玩法重構 (Reengineered Pac-Man Mechanics)**
+  - 20x20 經典/改版動態網格地圖，包含普通生化豆、超級生化電池（Power Pellets）、病毒巢穴閘門與無縫左右穿越地道。
+  - 具備方向連動與嘴巴開合動畫的玩家主角能量球。
+- 🦠 **四種動態 AI 病毒敵人 (4 Smart Virus Ghosts)**
+  - **紅、紫、青、橘** 四色高光生化病毒，擁有獨立動態旋轉刺角與核心光暈。
+  - **動態尋路與追擊 AI**：結合直線最短距離追擊、隨機走位避卡死機制與死胡同自動轉向。
+  - **虛弱模式 (Frightened Mode)**：吃下超級電池後觸發 6 秒虛弱倒數，病毒轉為藍光隨機逃跑與白光閃爍警示，可被玩家反吃清除（+200分）並返回巢穴復活。
+- 📱 **全平台跨裝置支援 (Cross-Device & Mobile Optimization)**
+  - 支援 PC 鍵盤操作（方向鍵 / WASD）與行動裝置專用 **工業風 3x3 實體感觸控 D-Pad 懸浮控制板**。
+  - 阻絕行動裝置雙擊放大與選取干擾 (`touch-action: manipulation`)，獲得流暢手遊體驗。
+- ⏱️ **獨立物理時間軸鎖幀引擎 (Delta-Time Physics Engine)**
+  - 採用 `requestAnimationFrame` 配合 40 FPS 固定物理步數（Physics Accumulator Loop），避免高刷新率螢幕（如 120Hz/144Hz）導致遊戲暴衝或速度異常。
+- 💾 **本地得分紀錄持久化 (Local High Score Persistence)**
+  - 使用 `localStorage` 自動記錄玩家的最高分（High Score）與上次遊玩成績（Last Run）。
+
+---
+
+## 🎨 UI 與視覺設計 (UI & Visual Design)
+
+1. **主選單 Arcade 大廳 (`index.html`)**
+   - **機台外殼**：四周包覆重型金屬邊框與斜角螺絲扣件。
+   - **儀表資訊區**：即時載入並顯示歷史最高分與上次得分。
+   - **互動引導**：霓虹發光標題與「INSERT COIN / PRESS START」工業風投幣按鈕。
+2. **遊戲主控制台 (`secondpage.html`)**
+   - **頂部 HUD 狀態欄**：顯示即時心跳脈搏分數 (`PULSE: XXX`) 與緊急系統狀態 (`STATUS: CRITICAL`)。
+   - **中央 Canvas 視窗**：8px 深鏽色金屬外框，搭配四角發光警報燈號與 3-2-1 開場倒數 Overlay。
+   - **底部 D-Pad 操作介面**：經典 3x3 按鍵佈局，按壓時具備金屬凹陷視覺反饋與發光 glow 效果。
+
+---
+
+## 🏗️ 系統架構與技術棧 (Architecture & Tech Stack)
+
+### 核心技術 Stack
+- **前端語言**：HTML5, JavaScript (ES6+ Native Vanilla)
+- **渲染引擎**：HTML5 Canvas 2D Context API (零外部遊戲引擎套件依賴)
+- **UI 樣式與字型**：
+  - [Tailwind CSS (CDN)](https://tailwindcss.com/)
+  - Google Fonts: `Space Grotesk` (標題/內文), `VT323` (復古像素字型), `Material Symbols Outlined` (系統圖示)
+
+### 檔案結構 (Project Structure)
+```
+beamseater/
+├── index.html         # 遊戲入口主頁 / Arcade 機台標題畫面 (High Score 顯示與投幣啟動)
+├── secondpage.html    # 遊戲主控制台 (Canvas 遊戲引擎、HUD 介面與觸控 D-Pad 控制器)
+└── README.md          # 專案說明文件
+```
+
+---
+
+## 🕹️ 遊戲規則與操作說明 (Controls & Game Rules)
+
+### 操作方式 (Controls)
+| 操作裝置 | 移動/轉向操作 | 說明 |
+| :--- | :--- | :--- |
+| **PC 鍵盤** | `↑` `↓` `←` `→` / `W` `A` `S` `D` | 預存下一次轉向指令，到達路口自動轉彎 |
+| **行動裝置 / 滑鼠** | 螢幕下方 **D-Pad 方向按鈕** | 點擊/觸控箭頭按鈕控制移動方向 |
+| **重新開始** | 遊戲結束或勝利時點擊畫面中央 | 讀取得分並返回主選單 |
+
+### 得分機制 (Scoring)
+- **一般生化豆 (Pellet)**：`+10` 分 / 顆
+- **超級生化電池 (Super Pellet)**：`+50` 分 / 顆（觸發 6 秒病毒虛弱狀態）
+- **清除虛弱病毒 (Eat Frightened Ghost)**：`+200` 分 / 隻
+
+---
+
+## 🚀 如何運行本專案 (How to Run)
+
+本專案為純前端原生（Zero-Dependency Static App），無需安裝 Node.js 或執行 Build 流程。
+
+1. **直接雙擊開啟**：
+   在檔案總管中雙擊 `index.html` 即可使用預設瀏覽器開啟遊玩。
+
+2. **使用 Live Server 本地預覽 (推薦)**：
+   若使用 VS Code，可安裝 `Live Server` 擴充功能，右鍵點擊 `index.html` 選擇 **"Open with Live Server"**。
+
+---
+
+## 📝 授權條款 (License)
+
+本專案採用 [MIT License](LICENSE) 授權開放。
