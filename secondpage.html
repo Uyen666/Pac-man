@@ -190,7 +190,7 @@
         <div class="flex flex-col items-end">
             <span id="score-display" class="text-primary-bright font-bold text-xl tracking-wider leading-none">PULSE:
                 000</span>
-            <span class="text-warning font-bold text-xs mt-1">STATUS: CRITICAL</span>
+            <span id="status-display" class="text-warning font-bold text-xs mt-1">STATUS: CRITICAL (GHOSTS: 4)</span>
         </div>
     </header>
 
@@ -287,20 +287,21 @@
 
         let activeMap = [];
         let score = 0;
-        let totalPellets = 0;
-        let gameState = 'START'; // 'START', 'PLAYING', 'GAME_OVER', 'WIN'
+        let gameState = 'START'; // 'START', 'PLAYING', 'GAME_OVER'
         let frightenedStartTime = 0;
+        let respawningPellets = []; // { r, c, type, respawnTime }
+        const GHOST_COLORS = ['#FF003C', '#FF00FF', '#00FFFF', '#FF9D00', '#00FF66', '#FFFF00', '#AA00FF', '#FF6600', '#FF0077', '#00FFCC'];
 
         const DIR = { NONE: 0, UP: 1, DOWN: 2, LEFT: 3, RIGHT: 4 };
 
         // 3. 玩家物件 (Pac-Man)
         const player = {
             x: 9 * CELL_SIZE,
-            y: 15 * CELL_SIZE, // 對應 mapTemplate 第二版本的 r=15 起始空地
+            y: 15 * CELL_SIZE,
             speed: 2,
             curDir: DIR.NONE,
             nextDir: DIR.NONE,
-            lastFacedDir: DIR.RIGHT // 用來記錄嘴巴停著時的朝向
+            lastFacedDir: DIR.RIGHT
         };
 
         // 4. 病毒物件 (Ghosts)
@@ -311,13 +312,12 @@
                 this.x = this.startX;
                 this.y = this.startY;
                 this.color = color;
-                this.speed = 1; // 比玩家慢一點
+                this.speed = 1;
                 this.dir = DIR.UP;
-                this.state = 'NORMAL'; // 'NORMAL', 'FRIGHTENED', 'DEAD'
+                this.state = 'NORMAL';
             }
 
             update() {
-                // 如果死亡，直接傳送回巢穴並復活
                 if (this.state === 'DEAD') {
                     this.x = this.startX;
                     this.y = this.startY;
@@ -326,14 +326,13 @@
                     return;
                 }
 
-                // 到達格子正中央時決定下一步
                 if (this.x % CELL_SIZE === 0 && this.y % CELL_SIZE === 0) {
                     const c = this.x / CELL_SIZE;
                     const r = this.y / CELL_SIZE;
                     
                     let possible = [];
                     [DIR.UP, DIR.DOWN, DIR.LEFT, DIR.RIGHT].forEach(d => {
-                        if (d === getReverseDir(this.dir)) return; // 一般情況下不能直接回頭
+                        if (d === getReverseDir(this.dir)) return;
                         
                         const offset = getOffset(d);
                         if (canMoveToGhost(c + offset.dx, r + offset.dy)) {
@@ -341,15 +340,12 @@
                         }
                     });
 
-                    // 迷宮死胡同強制回頭
                     if (possible.length === 0) {
                         this.dir = getReverseDir(this.dir);
                     } else {
-                        // 虛弱模式下，完全隨機遊走
                         if (this.state === 'FRIGHTENED') {
                             this.dir = possible[Math.floor(Math.random() * possible.length)];
                         } else {
-                            // 正常追擊模式：一定機率隨機以防卡死，平時追著玩家 (尋路)
                             if (Math.random() < 0.25) {
                                 this.dir = possible[Math.floor(Math.random() * possible.length)];
                             } else {
@@ -359,8 +355,6 @@
                                     const off = getOffset(d);
                                     let nc = c + off.dx;
                                     let nr = r + off.dy;
-                                    
-                                    // 計算距離 (不考慮精確的左右隧道繞行，以直線距離為準)
                                     const dist = Math.hypot(nc * CELL_SIZE - player.x, nr * CELL_SIZE - player.y);
                                     if (dist < minDist) {
                                         minDist = dist;
@@ -373,12 +367,10 @@
                     }
                 }
                 
-                // 套用移動
                 const move = getOffset(this.dir);
                 this.x += move.dx * this.speed;
                 this.y += move.dy * this.speed;
 
-                // 地道無縫穿越
                 if (this.x < -CELL_SIZE) this.x = canvas.width;
                 if (this.x > canvas.width) this.x = -CELL_SIZE;
             }
@@ -388,12 +380,21 @@
 
         // 5. 核心方法與邏輯
         const scoreDisplay = document.getElementById('score-display');
-        function updateScore(points) {
-            score += points;
+        const statusDisplay = document.getElementById('status-display');
+
+        function updateHUD() {
             if (scoreDisplay) {
                 const scoreText = score.toString().padStart(3, '0');
                 scoreDisplay.innerText = `PULSE: ${scoreText}`;
             }
+            if (statusDisplay) {
+                statusDisplay.innerText = `STATUS: CRITICAL (GHOSTS: ${ghosts.length})`;
+            }
+        }
+
+        function updateScore(points) {
+            score += points;
+            updateHUD();
         }
 
         function getOffset(dir) {
@@ -415,15 +416,13 @@
         }
 
         function canMoveToPlayer(c, r) {
-            // 對玩家而言，不能穿過 0(牆壁) 與 4(閘門)
-            if (c < 0 || c >= GRID_SIZE) return true; // 允許進入左右地道邊界
+            if (c < 0 || c >= GRID_SIZE) return true;
             if (r < 0 || r >= GRID_SIZE) return false;
             return activeMap[r][c] !== 0 && activeMap[r][c] !== 4;
         }
 
         function canMoveToGhost(c, r) {
-            // 對病毒而言，可以穿過 4(閘門) 進出巢穴
-            if (c < 0 || c >= GRID_SIZE) return true; // 允許進入地道
+            if (c < 0 || c >= GRID_SIZE) return true;
             if (r < 0 || r >= GRID_SIZE) return false;
             return activeMap[r][c] !== 0;
         }
@@ -478,33 +477,24 @@
         }
 
         function initGame() {
-            // 複製模板
             activeMap = mapTemplate.map(row => [...row]);
-            totalPellets = 0;
-            for(let r=0; r<GRID_SIZE; r++){
-                for(let c=0; c<GRID_SIZE; c++){
-                    if(activeMap[r][c] === 1 || activeMap[r][c] === 3) totalPellets++;
-                }
-            }
-            
+            respawningPellets = [];
             score = 0;
-            updateScore(0);
             
-            // 重置玩家
             player.x = 9 * CELL_SIZE;
             player.y = 15 * CELL_SIZE;
             player.curDir = DIR.NONE;
             player.nextDir = DIR.NONE;
             player.lastFacedDir = DIR.RIGHT;
 
-            // 實例化科幻病毒 (四種高光危險色，安排在巢穴的 2x2 擴增空間)
             ghosts = [
-                new Ghost(9, 9, '#FF003C'),   // 紅核心 (左上)
-                new Ghost(10, 9, '#FF00FF'),  // 紫核心 (右上)
-                new Ghost(9, 10, '#00FFFF'),  // 青核心 (左下)
-                new Ghost(10, 10, '#FF9D00')  // 橘核心 (右下)
+                new Ghost(9, 9, '#FF003C'),
+                new Ghost(10, 9, '#FF00FF'),
+                new Ghost(9, 10, '#00FFFF'),
+                new Ghost(10, 10, '#FF9D00')
             ];
 
+            updateHUD();
             gameState = 'PLAYING';
             frightenedStartTime = 0;
             document.getElementById('start-overlay').style.display = 'none';
@@ -535,16 +525,41 @@
         const overlay = document.getElementById('start-overlay');
         overlay.addEventListener('pointerdown', (e) => {
             e.preventDefault();
-            if (gameState === 'GAME_OVER' || gameState === 'WIN') {
+            if (gameState === 'GAME_OVER') {
                 window.location.href = 'index.html';
                 return;
             }
         });
 
-        // 6. 物理與狀態更新
+        // 6. 物理與狀態更新 (無限模式、豆子重生、動態增鬼)
         function update() {
-            // 檢查超級豆子虛弱時間
-            if (frightenedStartTime > 0 && Date.now() - frightenedStartTime > 6000) {
+            const now = Date.now();
+
+            // A. 豆子重生機制 (普通豆子: 5~10 秒隨機冷卻; 特殊豆子: 20 秒固定冷卻)
+            for (let i = respawningPellets.length - 1; i >= 0; i--) {
+                const item = respawningPellets[i];
+                if (now >= item.respawnTime) {
+                    activeMap[item.r][item.c] = item.type;
+                    respawningPellets.splice(i, 1);
+                }
+            }
+
+            // B. 鬼數量隨分數動態增加 (每增加 250 分新增 1 隻鬼，上限 12 隻)
+            const targetGhostCount = Math.min(12, 4 + Math.floor(score / 250));
+            while (ghosts.length < targetGhostCount) {
+                const spawnC = 9 + (ghosts.length % 2);
+                const spawnR = 9 + (Math.floor(ghosts.length / 2) % 2);
+                const color = GHOST_COLORS[ghosts.length % GHOST_COLORS.length];
+                const newGhost = new Ghost(spawnC, spawnR, color);
+                if (frightenedStartTime > 0 && now - frightenedStartTime <= 6000) {
+                    newGhost.state = 'FRIGHTENED';
+                }
+                ghosts.push(newGhost);
+                updateHUD();
+            }
+
+            // C. 檢查超級豆子虛弱倒數時間
+            if (frightenedStartTime > 0 && now - frightenedStartTime > 6000) {
                 frightenedStartTime = 0;
                 ghosts.forEach(g => {
                     if (g.state === 'FRIGHTENED') g.state = 'NORMAL';
@@ -552,7 +567,6 @@
             }
 
             // --- 玩家移動 ---
-            // 強制防呆修正常見的小數點偏移問題
             player.x = Math.round(player.x);
             player.y = Math.round(player.y);
             const isAligned = (player.x % CELL_SIZE === 0 && player.y % CELL_SIZE === 0);
@@ -561,35 +575,27 @@
                 const c = player.x / CELL_SIZE;
                 const r = player.y / CELL_SIZE;
 
-                // 檢查邊界防止陣列越界
-                if(r >= 0 && r < GRID_SIZE && c >= 0 && c < GRID_SIZE) {
-                    // 吃豆判定
+                if (r >= 0 && r < GRID_SIZE && c >= 0 && c < GRID_SIZE) {
+                    // 吃普通豆 (5-10 秒重生)
                     if (activeMap[r][c] === 1) {
                         activeMap[r][c] = 2;
                         updateScore(10);
-                        totalPellets--;
+                        const respawnDelay = Math.floor(Math.random() * 5000) + 5000;
+                        respawningPellets.push({ r, c, type: 1, respawnTime: now + respawnDelay });
                     } 
-                    // 吃超級豆判定
+                    // 吃超級豆 (20 秒重生)
                     else if (activeMap[r][c] === 3) {
                         activeMap[r][c] = 2;
                         updateScore(50);
-                        totalPellets--;
-                        frightenedStartTime = Date.now();
+                        frightenedStartTime = now;
                         ghosts.forEach(g => {
                             if (g.state !== 'DEAD') {
                                 g.state = 'FRIGHTENED';
-                                g.dir = getReverseDir(g.dir); // 嚇到直接回頭
+                                g.dir = getReverseDir(g.dir);
                             }
                         });
+                        respawningPellets.push({ r, c, type: 3, respawnTime: now + 20000 });
                     }
-                }
-
-                // 勝利檢查
-                if (totalPellets <= 0) {
-                    gameState = 'WIN';
-                    saveGameScore();
-                    showOverlay('SYSTEM CLEANED', 'Threat Eliminated. Tap to reboot.');
-                    return;
                 }
 
                 // 轉向判定
@@ -607,7 +613,6 @@
                     player.curDir = DIR.NONE;
                 }
             } else {
-                // 移動中允許直接 180 度大逆行
                 if (player.nextDir !== DIR.NONE && player.nextDir === getReverseDir(player.curDir)) {
                     player.curDir = player.nextDir;
                     player.lastFacedDir = player.nextDir;
@@ -626,16 +631,15 @@
             ghosts.forEach(g => {
                 g.update();
 
-                // 碰撞判定 (距離小於 0.8 格)
                 const dist = Math.hypot(player.x - g.x, player.y - g.y);
                 if (dist < CELL_SIZE * 0.8) {
                     if (g.state === 'FRIGHTENED') {
-                        g.state = 'DEAD'; // 病毒被清除，返回總部
+                        g.state = 'DEAD';
                         updateScore(200);
                     } else if (g.state === 'NORMAL') {
                         gameState = 'GAME_OVER';
                         saveGameScore();
-                        showOverlay('SYSTEM FAILURE', 'Bio-breach detected. Tap to reboot.');
+                        showOverlay('SYSTEM FAILURE', `Final Score: ${score}. Tap to reboot.`);
                     }
                 }
             });

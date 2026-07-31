@@ -5,20 +5,24 @@
 ![TailwindCSS](https://img.shields.io/badge/TailwindCSS-v3-38bdf8.svg)
 ![JavaScript](https://img.shields.io/badge/JavaScript-ES6+-yellow.svg)
 
-**BIO-SYSTEM (BeamSeater)** 是一款結合復古 CRT 螢幕質感與工業科幻（Industrial Sci-Fi / Cyberpunk）風格的經典 **Pac-Man (小黃人吃豆人)** 網頁遊戲。玩家將置身於 Sector 7G 次級站的生化控制台（Medical Console）介面，操作能量球在被病毒感染的迷宮中求生、清理生化威脅並刷新最高得分記錄。
+**BIO-SYSTEM (BeamSeater)** 是一款結合復古 CRT 螢幕質感與工業科幻（Industrial Sci-Fi / Cyberpunk）風格的無限極限生存 **Pac-Man (小黃人吃豆人)** 網頁遊戲。玩家將置身於 Sector 7G 次級站的生化控制台（Medical Console）介面，操作能量球在被病毒感染的迷宮中求生、清理生化威脅並衝高最高得分記錄。
 
 ---
 
 ## 🌟 專案特色 (Key Features)
 
+- ♾️ **無限流生存機制 (Endless Bio-Overdrive Mode)**
+  - **普通豆子重生**：被吃掉後會在 **5 ~ 10 秒（隨機倒數）** 自動重生，保持迷宮源源不絕有豆子可吃。
+  - **超級生化電池重生**：被吃掉後在 **20 秒（固定倒數）** 自動在原角落重生，讓玩家隨時保有反擊的機會。
+  - **動態病毒壓迫 (Dynamic Threat Scaling)**：場上鬼（Ghost）的數量會隨著玩家累計分數增加（**每 250 分新增 1 隻生化病毒**，最多上限 12 隻），挑戰難度隨時間直線攀升！
 - 🕹️ **復古 CRT 工業風視覺設計 (Retro CRT & Industrial Aesthetics)**
   - 擬真 CRT 螢幕掃描線（Scanlines）、微閃爍（Flicker）與動態 Glitch 故障視覺效果。
   - 工業級重金屬邊框外殼、金屬螺絲細節與生化警戒配色（警示紅、鏽鐵棕與高光螢光黃）。
 - 🎮 **經典吃豆人核心玩法重構 (Reengineered Pac-Man Mechanics)**
   - 20x20 經典/改版動態網格地圖，包含普通生化豆、超級生化電池（Power Pellets）、病毒巢穴閘門與無縫左右穿越地道。
   - 具備方向連動與嘴巴開合動畫的玩家主角能量球。
-- 🦠 **四種動態 AI 病毒敵人 (4 Smart Virus Ghosts)**
-  - **紅、紫、青、橘** 四色高光生化病毒，擁有獨立動態旋轉刺角與核心光暈。
+- 🦠 **多色動態 AI 病毒敵人 (Multi-Color Smart Virus Ghosts)**
+  - 炫彩高光生化病毒群（多色動態霓虹核心），擁有獨立動態旋轉刺角與核心光暈。
   - **動態尋路與追擊 AI**：結合直線最短距離追擊、隨機走位避卡死機制與死胡同自動轉向。
   - **虛弱模式 (Frightened Mode)**：吃下超級電池後觸發 6 秒虛弱倒數，病毒轉為藍光隨機逃跑與白光閃爍警示，可被玩家反吃清除（+200分）並返回巢穴復活。
 - 📱 **全平台跨裝置支援 (Cross-Device & Mobile Optimization)**
@@ -38,7 +42,7 @@
    - **儀表資訊區**：即時載入並顯示歷史最高分與上次得分。
    - **互動引導**：霓虹發光標題與「INSERT COIN / PRESS START」工業風投幣按鈕。
 2. **遊戲主控制台 (`secondpage.html`)**
-   - **頂部 HUD 狀態欄**：顯示即時心跳脈搏分數 (`PULSE: XXX`) 與緊急系統狀態 (`STATUS: CRITICAL`)。
+   - **頂部 HUD 狀態欄**：顯示即時心跳脈搏分數 (`PULSE: XXX`) 與動態警戒狀態與病毒數量 (`STATUS: CRITICAL (GHOSTS: X)`)。
    - **中央 Canvas 視窗**：8px 深鏽色金屬外框，搭配四角發光警報燈號與 3-2-1 開場倒數 Overlay。
    - **底部 D-Pad 操作介面**：經典 3x3 按鍵佈局，按壓時具備金屬凹陷視覺反饋與發光 glow 效果。
 
@@ -57,7 +61,7 @@
 ```
 beamseater/
 ├── index.html         # 遊戲入口主頁 / Arcade 機台標題畫面 (High Score 顯示與投幣啟動)
-├── secondpage.html    # 遊戲主控制台 (Canvas 遊戲引擎、HUD 介面與觸控 D-Pad 控制器)
+├── secondpage.html    # 遊戲主控制台 (無限模式引擎、豆子重生機制、HUD 介面與 D-Pad)
 └── README.md          # 專案說明文件
 ```
 
@@ -65,17 +69,18 @@ beamseater/
 
 ## 🕹️ 遊戲規則與操作說明 (Controls & Game Rules)
 
+### 無限極限模式規則 (Endless Survival Rules)
+- **普通生化豆 (Pellet)**：`+10` 分 / 顆，吃掉後 **5~10 秒隨機冷卻後重生**。
+- **超級生化電池 (Super Pellet)**：`+50` 分 / 顆，吃掉後 **20 秒固定冷卻後重生**（觸發 6 秒病毒虛弱狀態）。
+- **動態病毒增加**：每增加 **250 分**，場上會動態孵化 1 隻新病毒（預設 4 隻，上限 12 隻）。
+- **清除虛弱病毒 (Eat Frightened Ghost)**：`+200` 分 / 隻。
+
 ### 操作方式 (Controls)
 | 操作裝置 | 移動/轉向操作 | 說明 |
 | :--- | :--- | :--- |
 | **PC 鍵盤** | `↑` `↓` `←` `→` / `W` `A` `S` `D` | 預存下一次轉向指令，到達路口自動轉彎 |
 | **行動裝置 / 滑鼠** | 螢幕下方 **D-Pad 方向按鈕** | 點擊/觸控箭頭按鈕控制移動方向 |
-| **重新開始** | 遊戲結束或勝利時點擊畫面中央 | 讀取得分並返回主選單 |
-
-### 得分機制 (Scoring)
-- **一般生化豆 (Pellet)**：`+10` 分 / 顆
-- **超級生化電池 (Super Pellet)**：`+50` 分 / 顆（觸發 6 秒病毒虛弱狀態）
-- **清除虛弱病毒 (Eat Frightened Ghost)**：`+200` 分 / 隻
+| **重新開始** | 遊戲結束時點擊畫面中央 | 讀取得分並返回主選單 |
 
 ---
 
