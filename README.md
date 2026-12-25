@@ -16,6 +16,10 @@
   <a href="https://uyen666.github.io/Pac-man/"><strong>▶ Play Now / 線上試玩</strong></a> · <a href="#-english">English</a> · <a href="#-繁體中文">繁體中文</a>
 </p>
 
+| 🕹️ Arcade Console Title | 👾 Endless Bio-Overdrive Gameplay |
+| :---: | :---: |
+| <img src="assets/title.png" alt="BIO-SYSTEM title screen" width="380" /> | <img src="assets/gameplay.png" alt="BIO-SYSTEM maze gameplay" width="380" /> |
+
 ---
 
 ## 🇺🇸 English
