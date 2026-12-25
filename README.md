@@ -1,13 +1,38 @@
-# BIO-SYSTEM / BeamSeater (Industrial Retro Pac-Man)
+<h1 align="center">BIO-SYSTEM / BeamSeater (Industrial Retro Pac-Man)</h1>
 
-![License](https://img.shields.io/badge/License-MIT-brightgreen.svg)
-![HTML5](https://img.shields.io/badge/HTML5-Canvas_2D-orange.svg)
-![TailwindCSS](https://img.shields.io/badge/TailwindCSS-v3-38bdf8.svg)
-![JavaScript](https://img.shields.io/badge/JavaScript-ES6+-yellow.svg)
+<p align="center">
+  <strong>Playable Industrial Retro CRT Endless Survival Pac-Man Built with HTML5 Canvas 2D &amp; Fixed-Timestep Physics</strong><br />
+  結合復古 CRT 掃描線與工業科幻美學的無限生存吃豆人網頁遊戲（支援 PC 鍵盤與行動裝置 D-Pad）
+</p>
 
-**BIO-SYSTEM (BeamSeater)** 是一款結合復古 CRT 螢幕質感與工業科幻（Industrial Sci-Fi / Cyberpunk）風格的無限極限生存 **Pac-Man (小黃人吃豆人)** 網頁遊戲。玩家將置身於 Sector 7G 次級站的生化控制台（Medical Console）介面，操作能量球在被病毒感染的迷宮中求生、清理生化威脅並衝高最高得分記錄。
+<p align="center">
+  <a href="https://uyen666.github.io/Pac-man/"><img src="https://img.shields.io/badge/Play%20Live-GitHub%20Pages-2ea043.svg?style=flat-square" alt="Play Live" /></a>
+  <img src="https://img.shields.io/badge/HTML5-Canvas_2D-orange.svg?style=flat-square" alt="HTML5 Canvas 2D" />
+  <img src="https://img.shields.io/badge/TailwindCSS-v3-38bdf8.svg?style=flat-square&logo=tailwindcss&logoColor=white" alt="TailwindCSS" />
+  <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-brightgreen.svg?style=flat-square" alt="MIT License" /></a>
+</p>
+
+<p align="center">
+  <a href="https://uyen666.github.io/Pac-man/"><strong>▶ Play Now / 線上試玩</strong></a> · <a href="#-english">English</a> · <a href="#-繁體中文">繁體中文</a>
+</p>
 
 ---
+
+## 🇺🇸 English
+
+### Overview
+
+**BIO-SYSTEM (BeamSeater)** reimagines arcade Pac-Man as an endless industrial sci-fi CRT medical console survival game built with zero-dependency **HTML5 Canvas 2D** and a 40 FPS fixed-timestep physics accumulator (consistent across 60Hz–144Hz monitors).
+
+- **Endless Bio-Overdrive Loop**: Standard pellets respawn every 5–10s, power pellets every 20s, and a new virus ghost spawns every 250 points (up to 12 ghosts).
+- **Cross-Device Controls**: Arrow keys / `WASD` on desktop with turn-buffering, plus an industrial 3×3 touch D-Pad on mobile and `localStorage` high-score persistence.
+- **Play Instantly**: Open the [Live Demo on GitHub Pages](https://uyen666.github.io/Pac-man/).
+
+---
+
+## 🇹🇼 繁體中文
+
+**BIO-SYSTEM (BeamSeater)** 是一款結合復古 CRT 螢幕質感與工業科幻風格的無限極限生存 **Pac-Man** 網頁遊戲。支援直接於 [GitHub Pages 線上遊玩](https://uyen666.github.io/Pac-man/)。
 
 ## 🌟 專案特色 (Key Features)
 
